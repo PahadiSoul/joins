@@ -1,0 +1,87 @@
+Create database joins;
+Use joins;
+create Table customers2( CustomerID int, CustomerName varchar(50), City varchar(50));
+create Table Orders2(OrderID int, CustomerID int, OrderDate date, Amount int);
+create table Payments2(PaymentID varchar(50),  CustomerID int, PaymentDate date, Amount int);
+insert into customers2 (CustomerID,CustomerName,City) 
+values 
+(1,'Jhon Smith','New york'),
+(2,'Mary Johnson','Chicago'),
+(3,'Peter Adams','Los Angeles'),
+(4,'Nancy Miller','Houston'),
+(5,'Robert White','Miami');
+insert into Orders2 (OrderID, CustomerID, OrderDate,Amount) 
+values 
+(101,1,'2024-10-01',250),
+(102,2,'2024-10-05',300),
+(103,1,'2024-10-07',150),
+(104,3,'2024-10-10',450),
+(105,6,'2024-10-12',400);
+insert into Payments2 (PaymentID, CustomerID,PaymentDate,Amount) 
+values 
+('P001',1,'2024-10-02',250),
+('P002',2,'2024-10-06',300),
+('P003',3,'2024-10-11',450),
+('P004',4,'2024-10-15',200);
+
+
+/*Question 1. Retrieve all customers who have placed at least one order*/
+
+select distinct CustomerName
+from customers2 left join Orders2 on customers2.CustomerID = Orders2.CustomerID;
+
+/* Question 2. Retrieve all customers and their orders, including customers who have not placed any orders.*/
+
+select customers2.CustomerName, Orders2.OrderDate, Orders2.Amount,Orders2.OrderID
+from customers2 left join Orders2 on customers2.CustomerID = Orders2.CustomerID;
+
+/* Question 3. Retrieve all orders and their corresponding customers, including orders placed by unknown 
+customers.*/
+
+select customers2.CustomerName, Orders2.OrderDate, Orders2.Amount,Orders2.OrderID
+from Orders2 left join customers2 on customers2.CustomerID = Orders2.CustomerID;
+
+/*Question 4. Display all customers and orders, whether matched or not.*/
+
+select customers2.CustomerName,customers2.City, Orders2.OrderDate, Orders2.Amount,Orders2.OrderID
+from customers2 left join Orders2 on customers2.CustomerID = Orders2.CustomerID
+union
+select customers2.CustomerName,customers2.City, Orders2.OrderDate, Orders2.Amount,Orders2.OrderID
+from customers2 Right join Orders2 on customers2.CustomerID = Orders2.CustomerID;
+
+/* Question 5. Find customers who have not placed any orders.*/
+
+select customers2.CustomerName,Orders2.OrderID
+from customers2 left join Orders2 on customers2.CustomerID = Orders2.CustomerID
+where Orders2.OrderID is null;
+
+/*Question 6. Retrieve customers who made payments but did not place any orders.*/
+
+select customers2.CustomerName,Payments2.PaymentID
+from customers2 join Payments2 on customers2.CustomerID = Payments2.CustomerID
+left join Orders2 on customers2.CustomerID= Orders2.CustomerID
+where Orders2.CustomerID is null;
+
+/* Question 7. Generate a list of all possible combinations between Customers and Orders.*/
+
+select customers2.customerName,Orders2.OrderID,Orders2.OrderDate,Orders2.Amount
+from customers2 cross join Orders2;
+
+/* Question 8. Show all customers along with order and payment amounts in one table.*/
+
+select customers2.customerName,customers2.customerID,Orders2.OrderID,Orders2.OrderDate,Orders2.OrderID,Orders2.Amount, Payments2.PaymentID,Payments2.PaymentDate
+from customers2 left join Orders2 on customers2.CustomerID = Orders2.CustomerID
+left join  Payments2 on customers2.CustomerID = Payments2.CustomerID;
+
+/* Question 9. Retrieve all customers who have both placed orders and made payments. */
+
+select customers2.customerName,customers2.customerID,Orders2.OrderID,Orders2.OrderDate,Orders2.OrderID,Orders2.Amount, Payments2.PaymentID,Payments2.PaymentDate
+from customers2 Inner join Orders2 on customers2.CustomerID = Orders2.CustomerID
+Inner join  Payments2 on customers2.CustomerID = Payments2.CustomerID;
+
+
+
+
+
+
+
